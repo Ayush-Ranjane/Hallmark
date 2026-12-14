@@ -1,0 +1,37 @@
+[
+    {
+        "filename": "README.md",
+        "size_mib": 0.0007,
+        "sha256": "0594630e2eeced5c6ac84eb10202464e517db355f008a79320d23d405d4016d7"
+    },
+    {
+        "filename": "config.json",
+        "size_mib": 0.0015,
+        "sha256": "9bcc99374bf815d8ca3806f25cd08036f081dc87a128950964fb89fa9614bc08"
+    },
+    {
+        "filename": "deployment_verification.csv",
+        "size_mib": 0.0015,
+        "sha256": "182c267efe2187105b0c6904b9c05fc81992b6e2d09a143a3484ecfe08398169"
+    },
+    {
+        "filename": "predictor.py",
+        "size_mib": 0.0032,
+        "sha256": "ecc63f230aa283eaa70a59d447988ed2043a3b90c7d1cedf79cb4ec454be1f01"
+    },
+    {
+        "filename": "requirements.txt",
+        "size_mib": 0.0,
+        "sha256": "b6bb5ef84bba452a2db13da0a0e4285e6f953f69a145710a1f38f5b7509d791f"
+    },
+    {
+        "filename": "steel_defect_resnet18.pt",
+        "size_mib": 43.0838,
+        "sha256": "c7fb2c33a9670a20727b103579a8ae2f22e4a4c0ab782f00209369a8c1a643fa"
+    },
+    {
+        "filename": "steel_defect_resnet18.pth",
+        "size_mib": 42.9608,
+        "sha256": "a4c8dd1e72d8749528bb1e9a28fd060b37c2beaa2d3c213f179c5085bc8528c5"
+    }
+]

@@ -1,0 +1,9 @@
+image,prediction,class_name,defect_probability,threshold,OriginalProbability,AbsoluteDifference,OriginalPrediction
+/root/.cache/kagglehub/competitions/severstal-steel-defect-detection/train_images/dce018412.jpg,0,Non-defective,3.826111649729569e-10,0.16132855415344238,3.826192e-10,8.021361352916756e-15,0
+/root/.cache/kagglehub/competitions/severstal-steel-defect-detection/train_images/dd3306311.jpg,0,Non-defective,1.9939366211474407e-06,0.16132855415344238,1.9939405e-06,3.865352482534945e-12,0
+/root/.cache/kagglehub/competitions/severstal-steel-defect-detection/train_images/822aa8de8.jpg,0,Non-defective,3.591408115829658e-17,0.16132855415344238,3.5913396e-17,6.849055471939069e-22,0
+/root/.cache/kagglehub/competitions/severstal-steel-defect-detection/train_images/2dd1084fb.jpg,0,Non-defective,2.4413896506204494e-21,0.16132855415344238,2.4412222e-21,1.67415216749624e-25,0
+/root/.cache/kagglehub/competitions/severstal-steel-defect-detection/train_images/c204673e4.jpg,1,Defective,0.9998600482940674,0.16132855415344238,0.99986005,0.0,1
+/root/.cache/kagglehub/competitions/severstal-steel-defect-detection/train_images/b3e51537d.jpg,1,Defective,1.0,0.16132855415344238,1.0,0.0,1
+/root/.cache/kagglehub/competitions/severstal-steel-defect-detection/train_images/8e25d0757.jpg,1,Defective,0.9994551539421082,0.16132855415344238,0.99945515,0.0,1
+/root/.cache/kagglehub/competitions/severstal-steel-defect-detection/train_images/6b3d02bce.jpg,1,Defective,0.9977309107780457,0.16132855415344238,0.99773103,1.1920928955078125e-07,1

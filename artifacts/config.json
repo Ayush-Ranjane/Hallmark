@@ -1,0 +1,59 @@
+{
+    "model_name": "ResNet18",
+    "model_version": "1.0.0",
+    "classification_head": [
+        512,
+        128,
+        1
+    ],
+    "dropout": 0.3,
+    "input_height": 128,
+    "input_width": 800,
+    "channels": 3,
+    "color_mode": "RGB",
+    "normalization_mean": [
+        0.485,
+        0.456,
+        0.406
+    ],
+    "normalization_std": [
+        0.229,
+        0.224,
+        0.225
+    ],
+    "interpolation": "BILINEAR",
+    "antialias": true,
+    "threshold": 0.16132855415344238,
+    "class_mapping": {
+        "0": "Non-defective",
+        "1": "Defective"
+    },
+    "precision": "FP32",
+    "torch_version": "2.14.1+cu130",
+    "torchvision_version": "0.29.1+cu130",
+    "python_version": "3.13.18",
+    "test_metrics": {
+        "threshold": 0.16132855415344238,
+        "samples": 1886,
+        "accuracy": 0.9644750795334041,
+        "balanced_accuracy": 0.9634119638826185,
+        "precision": 0.9533527696793003,
+        "recall": 0.981,
+        "specificity": 0.945823927765237,
+        "f1_score": 0.9669788072942336,
+        "f2_score": 0.9753430105388745,
+        "roc_auc": 0.9919153498871334,
+        "average_precision": 0.992148099210831,
+        "mcc": 0.9290006118427934,
+        "cohen_kappa": 0.928556324610136,
+        "negative_predictive_value": 0.9778296382730455,
+        "false_negative_rate": 0.019,
+        "false_positive_rate": 0.05417607223476298,
+        "brier_score": 0.029212638250056128,
+        "log_loss": 0.13448909214602195,
+        "true_negative": 838,
+        "false_positive": 48,
+        "false_negative": 19,
+        "true_positive": 981
+    }
+}
