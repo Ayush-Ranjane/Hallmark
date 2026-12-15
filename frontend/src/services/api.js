@@ -10,6 +10,15 @@ export async function getDashboardSummary(filters, signal) {
   return data
 }
 
+export async function getInspectionAnalytics(filters, signal) {
+  const [trends, distribution, latency] = await Promise.all([
+    api.get('/analytics/trends', { params: filters, signal }),
+    api.get('/analytics/distribution', { params: filters, signal }),
+    api.get('/analytics/latency', { params: filters, signal }),
+  ])
+  return { trends: trends.data, distribution: distribution.data, latency: latency.data }
+}
+
 export async function listInspections(filters, signal) {
   const { data } = await api.get('/inspections', { params: filters, signal })
   return data
@@ -17,6 +26,28 @@ export async function listInspections(filters, signal) {
 
 export function inspectionImageUrl(id) {
   return api.getUri({ url: '/inspections/' + encodeURIComponent(id) + '/image' })
+}
+
+export async function getInspection(id, signal) {
+  const { data } = await api.get('/inspections/' + encodeURIComponent(id), { signal })
+  return data
+}
+
+export function inspectionHeatmapUrl(id) {
+  return api.getUri({ url: '/inspections/' + encodeURIComponent(id) + '/gradcam' })
+}
+
+export async function explainInspection(id, signal) {
+  const { data } = await api.post('/inspections/' + encodeURIComponent(id) + '/explain', null, {
+    signal,
+    timeout: 60000,
+  })
+  return data
+}
+
+export async function submitInspectionReview(id, review, signal) {
+  const { data } = await api.post('/inspections/' + encodeURIComponent(id) + '/feedback', review, { signal })
+  return data
 }
 
 export async function predictImage(file, signal) {

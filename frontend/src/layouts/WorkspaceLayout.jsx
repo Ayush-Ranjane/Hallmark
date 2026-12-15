@@ -1,4 +1,4 @@
-import { ChevronRight, Files, History, LayoutDashboard, Menu, PanelLeft, ScanLine, X } from 'lucide-react'
+import { ChartNoAxesCombined, ChevronRight, Files, History, LayoutDashboard, Menu, PanelLeft, ScanLine, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 
@@ -11,6 +11,7 @@ const workspacePages = [
   { path: '/inspection', label: 'Single inspection', icon: ScanLine },
   { path: '/batch-inspection', label: 'Batch inspection', icon: Files },
   { path: '/history', label: 'Inspection history', icon: History },
+  { path: '/analytics', label: 'Analytics', icon: ChartNoAxesCombined },
 ]
 
 function WorkspaceNav({ onNavigate }) {
@@ -31,7 +32,9 @@ export default function WorkspaceLayout({ theme, onToggleTheme }) {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const drawer = useRef(null)
   const { pathname } = useLocation()
-  const page = workspacePages.find(({ path }) => path === pathname)?.label
+  const page = pathname.startsWith('/history/')
+    ? 'Inspection details'
+    : workspacePages.find(({ path }) => path === pathname)?.label
 
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 48rem)')

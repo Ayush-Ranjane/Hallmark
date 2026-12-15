@@ -1,0 +1,102 @@
+.detail-page > a {
+  justify-self: start;
+}
+
+.detail-filename,
+.detail-metadata dd,
+.detail-review-notes {
+  overflow-wrap: anywhere;
+}
+
+.detail-panel {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: var(--space-2);
+}
+
+.detail-panel h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.detail-images,
+.detail-metadata {
+  display: grid;
+  width: 100%;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+
+.detail-metadata {
+  margin: 0;
+}
+
+.detail-metadata dt {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.detail-metadata dd {
+  margin: 0;
+}
+
+.detail-image,
+.detail-image-placeholder {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--background);
+}
+
+.detail-image {
+  height: clamp(14rem, 32vw, 24rem);
+  object-fit: contain;
+}
+
+.detail-image-placeholder {
+  padding: var(--space-3);
+  color: var(--text-muted);
+}
+
+.detail-review-notes {
+  white-space: pre-wrap;
+}
+
+.detail-review-form {
+  display: grid;
+  width: min(100%, 34rem);
+  gap: var(--space-2);
+}
+
+.detail-review-form fieldset {
+  display: grid;
+  justify-items: start;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-3);
+  gap: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.detail-review-form label {
+  display: grid;
+  width: 100%;
+  gap: var(--space-1);
+}
+
+.detail-review-form :is(select, textarea) {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+}
+
+.detail-review-form textarea {
+  resize: vertical;
+}

@@ -1,0 +1,15 @@
+.analytics h1 {
+  margin: 0;
+}
+
+.analytics .dashboard-table table {
+  min-width: 0;
+}
+
+.analytics .dashboard-table {
+  max-height: 18rem;
+}
+
+.analytics .dashboard-table :is(th, td) {
+  padding-inline: var(--space-2);
+}

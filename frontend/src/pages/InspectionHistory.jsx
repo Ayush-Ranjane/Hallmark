@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight, ImageOff } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 
 import { inspectionImageUrl, listInspections } from '../services/api.js'
 import { utcDateBounds } from '../utils/dateFilters.js'
@@ -110,6 +110,7 @@ function InspectionThumbnail({ id }) {
 }
 
 function HistoryTable({ items }) {
+  const { search } = useLocation()
   return (
     <div className="history-table" role="region" aria-label="Saved inspections table" tabIndex={0}>
       <table>
@@ -124,7 +125,9 @@ function HistoryTable({ items }) {
           {items.map((item) => (
             <tr key={item.inspection_id}>
               <td><InspectionThumbnail id={item.inspection_id} /></td>
-              <th scope="row" className="history-filename">{item.filename}</th>
+              <th scope="row" className="history-filename">
+                <Link to={item.inspection_id + search}>{item.filename}</Link>
+              </th>
               <td className="history-id">{item.inspection_id}</td>
               <td><span className="history-label" data-defective={item.predicted_class === 1}>{item.label}</span></td>
               <td>{percent.format(item.defect_probability)}</td>

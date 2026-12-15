@@ -14,6 +14,8 @@ const Dashboard = lazy(() => import('./pages/Dashboard.jsx'))
 const SingleInspection = lazy(() => import('./pages/SingleInspection.jsx'))
 const BatchInspection = lazy(() => import('./pages/BatchInspection.jsx'))
 const InspectionHistory = lazy(() => import('./pages/InspectionHistory.jsx'))
+const InspectionDetail = lazy(() => import('./pages/InspectionDetail.jsx'))
+const Analytics = lazy(() => import('./pages/Analytics.jsx'))
 
 function readTheme() {
   try {
@@ -56,6 +58,11 @@ export default function App() {
           } />
         </Route>
         <Route element={<WorkspaceLayout {...themeControls} />}>
+          <Route path="analytics" element={
+            <Suspense fallback={<p role="status">Loading analytics…</p>}>
+              <Analytics />
+            </Suspense>
+          } />
           <Route path="dashboard" element={
             <Suspense fallback={<p role="status">Loading dashboard…</p>}>
               <Dashboard />
@@ -74,6 +81,11 @@ export default function App() {
           <Route path="history" element={
             <Suspense fallback={<p role="status">Loading inspection history…</p>}>
               <InspectionHistory />
+            </Suspense>
+          } />
+          <Route path="history/:inspectionId" element={
+            <Suspense fallback={<p role="status">Loading inspection details…</p>}>
+              <InspectionDetail />
             </Suspense>
           } />
         </Route>
