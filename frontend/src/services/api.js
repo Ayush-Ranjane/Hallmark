@@ -24,6 +24,20 @@ export async function listInspections(filters, signal) {
   return data
 }
 
+export async function listReports(page, signal) {
+  const { data } = await api.get('/reports', { params: { page }, signal })
+  return data
+}
+
+export async function generateReport(report, signal) {
+  const { data } = await api.post('/reports/generate', report, { signal, timeout: 120000 })
+  return data
+}
+
+export function reportDownloadUrl(id) {
+  return api.getUri({ url: '/reports/' + encodeURIComponent(id) + '/download' })
+}
+
 export function inspectionImageUrl(id) {
   return api.getUri({ url: '/inspections/' + encodeURIComponent(id) + '/image' })
 }

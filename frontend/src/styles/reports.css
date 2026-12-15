@@ -1,0 +1,28 @@
+.report-form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.report-form h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.report-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.report-form legend {
+  margin-block-end: var(--space-2);
+  color: var(--text-muted);
+}
+
+.report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}

@@ -16,6 +16,7 @@ const BatchInspection = lazy(() => import('./pages/BatchInspection.jsx'))
 const InspectionHistory = lazy(() => import('./pages/InspectionHistory.jsx'))
 const InspectionDetail = lazy(() => import('./pages/InspectionDetail.jsx'))
 const Analytics = lazy(() => import('./pages/Analytics.jsx'))
+const Reports = lazy(() => import('./pages/Reports.jsx'))
 
 function readTheme() {
   try {
@@ -58,6 +59,11 @@ export default function App() {
           } />
         </Route>
         <Route element={<WorkspaceLayout {...themeControls} />}>
+          <Route path="reports" element={
+            <Suspense fallback={<p role="status">Loading reports…</p>}>
+              <Reports />
+            </Suspense>
+          } />
           <Route path="analytics" element={
             <Suspense fallback={<p role="status">Loading analytics…</p>}>
               <Analytics />
