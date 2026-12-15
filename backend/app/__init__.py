@@ -1,0 +1,1 @@
+"""Hallmark backend application package."""

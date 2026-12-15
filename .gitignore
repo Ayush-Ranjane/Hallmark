@@ -1,4 +1,3 @@
-/temp
 # ==========================================================
 # HALLMARK - AI STEEL DEFECT DETECTION
 # ==========================================================
@@ -34,6 +33,8 @@ dist/
 *.key
 secrets/
 credentials.json
+.pgpass
+pgpass.conf
 
 # ==========================================================
 # MACHINE LEARNING
@@ -68,11 +69,11 @@ data/processed/
 .ipynb_checkpoints/
 
 # ==========================================================
-# APPLICATION STORAGE
+# LOCAL INSPECTION IMAGES, HEATMAPS, AND GENERATED REPORTS
 # ==========================================================
 
-storage/*
-!storage/.gitkeep
+/storage/*
+!/storage/.gitkeep
 
 uploads/
 temp/
@@ -83,7 +84,6 @@ tmp/
 # ==========================================================
 
 node_modules/
-dist/
 dist-ssr/
 .vite/
 .cache/

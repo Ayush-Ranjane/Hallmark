@@ -1,0 +1,21 @@
+from sqlalchemy import create_engine, select
+from sqlalchemy.engine import Connection, Engine
+
+from app.core.config import Settings
+from app.db.models import Inspection
+
+
+def create_runtime_engine(settings: Settings) -> Engine:
+    if settings.database_url is None:
+        raise ValueError("DATABASE_URL is required for runtime database access")
+
+    return create_engine(
+        settings.database_url.get_secret_value(),
+        pool_pre_ping=True,
+        connect_args={"connect_timeout": 5},
+    )
+
+
+def probe_database(connection: Connection) -> None:
+    """Check connectivity and read access to the migrated inspection table."""
+    connection.execute(select(Inspection.id).limit(0))
