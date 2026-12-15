@@ -1,6 +1,7 @@
 import { Download, FileImage, Files, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
+import SampleImagePicker from '../components/SampleImagePicker.jsx'
 import { predictBatch } from '../services/api.js'
 import { downloadBatchCsv } from '../utils/batchCsv.js'
 import { imageFileError, imageTypes, readableSize } from '../utils/inspectionFiles.js'
@@ -83,6 +84,8 @@ export default function BatchInspection() {
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
+  const [sampleLoading, setSampleLoading] = useState(false)
+  const busy = pending || sampleLoading
   const input = useRef(null)
   const request = useRef(null)
   const nextItem = useRef(0)
@@ -98,7 +101,7 @@ export default function BatchInspection() {
 
   async function submit(event) {
     event.preventDefault()
-    if (!readyCount || request.current) return
+    if (!readyCount || sampleLoading || request.current) return
 
     const controller = new AbortController()
     request.current = controller
@@ -133,16 +136,16 @@ export default function BatchInspection() {
               className="inspection-dropzone"
               onDragOver={(event) => {
                 event.preventDefault()
-                event.dataTransfer.dropEffect = pending ? 'none' : 'copy'
+                event.dataTransfer.dropEffect = busy ? 'none' : 'copy'
               }}
               onDrop={(event) => {
                 event.preventDefault()
-                addFiles(Array.from(event.dataTransfer.files))
+                if (!busy) addFiles(Array.from(event.dataTransfer.files))
               }}
             >
               <Files size={26} aria-hidden="true" />
               <p>Drop JPEG or PNG images here</p>
-              <button className="button" type="button" disabled={pending} onClick={() => input.current.click()}>
+              <button className="button" type="button" disabled={busy} onClick={() => input.current.click()}>
                 Add images
               </button>
               <input
@@ -151,13 +154,14 @@ export default function BatchInspection() {
                 type="file"
                 accept={imageTypes}
                 multiple
-                disabled={pending}
+                disabled={busy}
                 onChange={(event) => {
                   addFiles(Array.from(event.target.files))
                   event.target.value = ''
                 }}
               />
             </div>
+            <SampleImagePicker multiple disabled={pending} loading={sampleLoading} onLoading={setSampleLoading} onSelect={addFiles} />
             {queue.length > 0 && (
               <ul className="batch-queue">
                 {queue.map((item) => (
@@ -172,7 +176,7 @@ export default function BatchInspection() {
                     <button
                       className="icon-button"
                       type="button"
-                      disabled={pending}
+                      disabled={busy}
                       aria-label={'Remove ' + item.file.name}
                       onClick={() => setQueue((current) => current.filter(({ id }) => id !== item.id))}
                     >
@@ -183,10 +187,10 @@ export default function BatchInspection() {
               </ul>
             )}
             <div className="inspection-actions">
-              <button className="button button--accent" type="submit" disabled={!readyCount || pending}>
+              <button className="button button--accent" type="submit" disabled={!readyCount || busy}>
                 {pending ? 'Running batch…' : readyCount ? 'Inspect ' + readyCount + ' ' + (readyCount === 1 ? 'image' : 'images') : 'Run batch'}
               </button>
-              {queue.length > 0 && <button className="button" type="button" disabled={pending} onClick={() => setQueue([])}>Clear queue</button>}
+              {queue.length > 0 && <button className="button" type="button" disabled={busy} onClick={() => setQueue([])}>Clear queue</button>}
             </div>
           </form>
         </section>

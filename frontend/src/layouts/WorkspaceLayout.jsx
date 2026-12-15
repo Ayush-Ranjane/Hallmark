@@ -1,4 +1,4 @@
-import { ChartNoAxesCombined, ChevronRight, Files, FileText, History, LayoutDashboard, Menu, PanelLeft, ScanLine, X } from 'lucide-react'
+import { ChevronRight, Files, History, Menu, PanelLeft, ScanLine, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 
@@ -7,12 +7,9 @@ import HealthIndicator from '../components/common/HealthIndicator.jsx'
 import ThemeToggle from '../components/common/ThemeToggle.jsx'
 
 const workspacePages = [
-  { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { path: '/inspection', label: 'Single inspection', icon: ScanLine },
   { path: '/batch-inspection', label: 'Batch inspection', icon: Files },
   { path: '/history', label: 'Inspection history', icon: History },
-  { path: '/analytics', label: 'Analytics', icon: ChartNoAxesCombined },
-  { path: '/reports', label: 'Reports', icon: FileText },
 ]
 
 function WorkspaceNav({ onNavigate }) {

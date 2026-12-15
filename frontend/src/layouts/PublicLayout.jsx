@@ -18,7 +18,7 @@ export default function PublicLayout({ theme, onToggleTheme }) {
           </nav>
           <div className="header-actions">
             <ThemeToggle theme={theme} onToggleTheme={onToggleTheme} />
-            <Link className="button" to="/dashboard">
+            <Link className="button" to="/inspection">
               Workspace <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
           </div>

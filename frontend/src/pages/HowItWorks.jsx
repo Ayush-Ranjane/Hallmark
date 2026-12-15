@@ -48,7 +48,7 @@ export default function HowItWorks() {
           <p>An optional heatmap shows image regions that supported the selected class. Use it to guide review. The heatmap gives an approximate region of influence and cannot delineate defects.</p>
         </section>
       </div>
-      <Link className="button button--accent" to="/dashboard">
+      <Link className="button button--accent" to="/inspection">
         Open workspace <ArrowRight size={17} aria-hidden="true" />
       </Link>
     </div>

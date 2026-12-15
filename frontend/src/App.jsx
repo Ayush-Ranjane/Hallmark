@@ -10,19 +10,16 @@ import './styles/layouts.css'
 import './styles/public.css'
 
 const THEME_KEY = 'hallmark.theme'
-const Dashboard = lazy(() => import('./pages/Dashboard.jsx'))
 const SingleInspection = lazy(() => import('./pages/SingleInspection.jsx'))
 const BatchInspection = lazy(() => import('./pages/BatchInspection.jsx'))
 const InspectionHistory = lazy(() => import('./pages/InspectionHistory.jsx'))
 const InspectionDetail = lazy(() => import('./pages/InspectionDetail.jsx'))
-const Analytics = lazy(() => import('./pages/Analytics.jsx'))
-const Reports = lazy(() => import('./pages/Reports.jsx'))
 
 function readTheme() {
   try {
-    return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark'
+    return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'
   } catch {
-    return 'dark'
+    return 'light'
   }
 }
 
@@ -31,7 +28,8 @@ export default function App() {
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme
-    document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f4f6f9' : '#0f141b'
+    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement)
+      .getPropertyValue('--background').trim()
     try {
       localStorage.setItem(THEME_KEY, theme)
     } catch {
@@ -59,21 +57,6 @@ export default function App() {
           } />
         </Route>
         <Route element={<WorkspaceLayout {...themeControls} />}>
-          <Route path="reports" element={
-            <Suspense fallback={<p role="status">Loading reports…</p>}>
-              <Reports />
-            </Suspense>
-          } />
-          <Route path="analytics" element={
-            <Suspense fallback={<p role="status">Loading analytics…</p>}>
-              <Analytics />
-            </Suspense>
-          } />
-          <Route path="dashboard" element={
-            <Suspense fallback={<p role="status">Loading dashboard…</p>}>
-              <Dashboard />
-            </Suspense>
-          } />
           <Route path="inspection" element={
             <Suspense fallback={<p role="status">Loading inspection…</p>}>
               <SingleInspection />

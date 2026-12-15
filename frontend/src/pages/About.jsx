@@ -26,7 +26,7 @@ export default function About() {
         </section>
         <section className="public-card">
           <h2>Technology</h2>
-          <p>The React and Vite frontend uses a FastAPI backend. PyTorch runs inference on CPU, PostgreSQL stores inspection metadata, and local storage retains images and generated reports.</p>
+          <p>The React and Vite frontend uses a FastAPI backend. PyTorch runs inference on CPU, PostgreSQL stores inspection metadata, and local storage retains original images.</p>
         </section>
       </div>
 

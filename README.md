@@ -3,8 +3,8 @@
 Hallmark is a steel-surface inspection platform. It classifies JPEG and PNG
 images with a frozen ResNet18 model, stores the original images locally, and
 saves inspection results in PostgreSQL. The web workspace supports single and
-batch inspection, searchable history, Grad-CAM, human review, analytics, and
-PDF and CSV exports.
+batch inspection, searchable history, Grad-CAM, and human review. Analytics
+and PDF or CSV exports are available through the backend API.
 
 ## Frontend development
 
@@ -22,10 +22,10 @@ npm.cmd --prefix .\frontend run dev
 Open [http://localhost:5173](http://localhost:5173). To check the production
 build, run `npm.cmd --prefix .\frontend run build`.
 
-Run the backend in a second terminal to use the workspace. Open **Dashboard**
-for an overview, **Inspection history** to find and review saved predictions,
-**Analytics** to filter trends and latency, or **Reports** to generate or
-download exports. Date filters use UTC and include the selected end date.
+Run the backend in a second terminal to use the workspace. Choose **Workspace**
+from the public site to open **Single inspection**. Use **Batch inspection**
+to classify several images or **Inspection history** to find and review saved
+predictions. Date filters use UTC and include the selected end date.
 
 The [Module 14 development report](docs/module_reports/module_14_frontend_development.pdf)
 describes the workspace, API integration, and verification results.

@@ -18,7 +18,7 @@ export default function Home() {
           <h1 id="home-heading">Steel surface inspection</h1>
           <p>Screen steel images for defects and keep predictions, original files, and human reviews together.</p>
           <div className="public-cta">
-            <Link className="button button--accent" to="/dashboard">
+            <Link className="button button--accent" to="/inspection">
               Open workspace <ArrowRight size={17} aria-hidden="true" />
             </Link>
             <Link className="button" to="/how-it-works">How it works</Link>

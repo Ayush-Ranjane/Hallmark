@@ -1,6 +1,7 @@
 import { CircleAlert, CircleCheck, ImageUp } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
+import SampleImagePicker from '../components/SampleImagePicker.jsx'
 import { predictImage } from '../services/api.js'
 import { imageFileError, imageTypes, readableSize } from '../utils/inspectionFiles.js'
 import '../styles/inspection.css'
@@ -62,6 +63,8 @@ export default function SingleInspection() {
   const [error, setError] = useState('')
   const [result, setResult] = useState(null)
   const [pending, setPending] = useState(false)
+  const [sampleLoading, setSampleLoading] = useState(false)
+  const busy = pending || sampleLoading
   const input = useRef(null)
   const request = useRef(null)
   const selectionNumber = useRef(0)
@@ -89,7 +92,7 @@ export default function SingleInspection() {
 
   async function submit(event) {
     event.preventDefault()
-    if (!selection || request.current) return
+    if (!selection || sampleLoading || request.current) return
     const controller = new AbortController()
     request.current = controller
     setPending(true)
@@ -122,16 +125,16 @@ export default function SingleInspection() {
               className="inspection-dropzone"
               onDragOver={(event) => {
                 event.preventDefault()
-                event.dataTransfer.dropEffect = pending ? 'none' : 'copy'
+                event.dataTransfer.dropEffect = busy ? 'none' : 'copy'
               }}
               onDrop={(event) => {
                 event.preventDefault()
-                select(Array.from(event.dataTransfer.files))
+                if (!busy) select(Array.from(event.dataTransfer.files))
               }}
             >
               <ImageUp size={28} aria-hidden="true" />
               <p>Drop a JPEG or PNG here</p>
-              <button type="button" className="button" disabled={pending} onClick={() => input.current.click()}>
+              <button type="button" className="button" disabled={busy} onClick={() => input.current.click()}>
                 {selection ? 'Replace image' : 'Choose image'}
               </button>
               <input
@@ -139,19 +142,20 @@ export default function SingleInspection() {
                 hidden
                 type="file"
                 accept={imageTypes}
-                disabled={pending}
+                disabled={busy}
                 onChange={(event) => {
                   select(Array.from(event.target.files))
                   event.target.value = ''
                 }}
               />
             </div>
+            <SampleImagePicker disabled={pending} loading={sampleLoading} onLoading={setSampleLoading} onSelect={select} />
             {selection && <ImagePreview key={selection.number} file={selection.file} />}
             <div className="inspection-actions">
-              <button className="button button--accent" type="submit" disabled={!selection || pending}>
+              <button className="button button--accent" type="submit" disabled={!selection || busy}>
                 {pending ? 'Inspecting…' : 'Inspect image'}
               </button>
-              {selection && <button className="button" type="button" disabled={pending} onClick={clear}>Clear</button>}
+              {selection && <button className="button" type="button" disabled={busy} onClick={clear}>Clear</button>}
             </div>
           </form>
         </section>
