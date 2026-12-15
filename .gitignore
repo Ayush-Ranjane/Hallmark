@@ -78,6 +78,7 @@ data/processed/
 uploads/
 temp/
 tmp/
+docs/
 
 # ==========================================================
 # FRONTEND - REACT + VITE
