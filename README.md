@@ -21,6 +21,11 @@ npm.cmd --prefix .\frontend run dev
 Open [http://localhost:5173](http://localhost:5173). To check the production
 build, run `npm.cmd --prefix .\frontend run build`.
 
+Run the backend in a second terminal to populate the workspace dashboard.
+The frontend defaults to `http://127.0.0.1:8000`. For a different API URL,
+copy [`frontend/.env.example`](frontend/.env.example) to `frontend/.env`,
+set `VITE_API_BASE_URL`, and restart Vite.
+
 ## Windows setup
 
 The backend was verified with 64-bit CPython 3.13.7, PostgreSQL 18, and CPU
