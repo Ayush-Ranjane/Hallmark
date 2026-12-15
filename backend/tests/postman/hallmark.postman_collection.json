@@ -1,0 +1,332 @@
+{
+  "info": {
+    "name": "Hallmark API smoke checks",
+    "description": "Module 13.1. Run against a local Hallmark development instance. The persisted workflow creates synthetic inspections.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "inspection_id",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test(\"Response has a request ID\", function () {",
+          "    const requestId = pm.response.headers.get(\"X-Request-ID\");",
+          "    pm.expect(requestId).to.match(/^[0-9a-f-]{36}$/i);",
+          "    if (pm.response.code >= 400) {",
+          "        pm.expect(pm.response.json().error.request_id).to.eql(requestId);",
+          "    }",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Readiness and rejected requests",
+      "item": [
+        {
+          "name": "Health is ready",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"All dependencies ready\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const status = pm.response.json();",
+                  "    pm.expect(status.status).to.eql(\"ready\");",
+                  "    pm.expect(status.model_ready && status.database_ready && status.storage_ready).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Model information",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/model/info"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Frozen CPU inference contract\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const model = pm.response.json();",
+                  "    pm.expect(model.model_version).to.eql(\"1.0.0\");",
+                  "    pm.expect(model.device).to.eql(\"cpu\");",
+                  "    pm.expect(model.threshold).to.eql(0.16132855415344238);",
+                  "    pm.expect(model.preprocessing.input_width).to.eql(800);",
+                  "    pm.expect(model.preprocessing.input_height).to.eql(128);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing upload",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/predict"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"422 VALIDATION_ERROR\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "    pm.expect(pm.response.json().error.code).to.eql(\"VALIDATION_ERROR\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Corrupt PNG",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/predict",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "fixtures/corrupt.png"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 INVALID_IMAGE\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.json().error.code).to.eql(\"INVALID_IMAGE\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown inspection",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/inspections/00000000-0000-0000-0000-000000000000"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404 INSPECTION_NOT_FOUND\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "    pm.expect(pm.response.json().error.code).to.eql(\"INSPECTION_NOT_FOUND\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid inspection ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/inspections/invalid-id"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"422 VALIDATION_ERROR\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "    pm.expect(pm.response.json().error.code).to.eql(\"VALIDATION_ERROR\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Persisted workflow",
+      "item": [
+        {
+          "name": "Save a single inspection",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/predict",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "fixtures/hallmark-qa-strip.png"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A valid upload is persisted and classified consistently\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const result = pm.response.json();",
+                  "    pm.expect(result.filename).to.eql(\"hallmark-qa-strip.png\");",
+                  "    pm.expect(result.defect_probability).to.be.within(0, 1);",
+                  "    pm.expect(result.threshold).to.eql(0.16132855415344238);",
+                  "    pm.expect(result.predicted_class).to.eql(Number(result.defect_probability >= result.threshold));",
+                  "    pm.expect(result.inspection_id).to.match(/^[0-9a-f-]{36}$/i);",
+                  "    pm.collectionVariables.set(\"inspection_id\", result.inspection_id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read the saved inspection",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/inspections/{{inspection_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Details match the saved inspection\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const detail = pm.response.json();",
+                  "    pm.expect(detail.inspection_id).to.eql(pm.collectionVariables.get(\"inspection_id\"));",
+                  "    pm.expect(detail.width).to.eql(800);",
+                  "    pm.expect(detail.height).to.eql(128);",
+                  "    pm.expect(detail.image_available).to.eql(true);",
+                  "    pm.expect(detail).not.to.have.property(\"storage_key\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retrieve the retained image",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/inspections/{{inspection_id}}/image"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"The retained PNG is streamed privately\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"image/png\");",
+                  "    pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mixed batch with duplicate filenames",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/predict/batch",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": "fixtures/hallmark-qa-strip.png"
+                },
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": "fixtures/corrupt.png"
+                },
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": "fixtures/hallmark-qa-strip.png"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Partial batch preserves input order and counts\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const batch = pm.response.json();",
+                  "    pm.expect(batch.status).to.eql(\"partial_failure\");",
+                  "    pm.expect([batch.total_images, batch.success_count, batch.failure_count]).to.eql([3, 2, 1]);",
+                  "    pm.expect(batch.results.map(item => item.input_index)).to.eql([0, 1, 2]);",
+                  "    pm.expect(batch.results.map(item => item.status)).to.eql([\"success\", \"failed\", \"success\"]);",
+                  "    pm.expect(batch.results[0].filename).to.eql(batch.results[2].filename);",
+                  "    pm.expect(batch.results[0].prediction.inspection_id).not.to.eql(batch.results[2].prediction.inspection_id);",
+                  "    pm.expect(batch.results[1].error.code).to.eql(\"INVALID_IMAGE\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

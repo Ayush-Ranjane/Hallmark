@@ -56,7 +56,7 @@ def finish_batch(
         ).scalar_one()
 
 
-def _inspection_summaries() -> Select:
+def inspection_summaries() -> Select:
     return select(
         Inspection.id.label("inspection_id"),
         Inspection.batch_id,
@@ -86,7 +86,7 @@ def inspection_day_utc():
 
 
 def find_inspections(engine: Engine, filters: InspectionFilters) -> tuple[list[RowMapping], int]:
-    query = apply_inspection_scope(_inspection_summaries(), filters)
+    query = apply_inspection_scope(inspection_summaries(), filters)
     if filters.q is not None:
         filename_matches = Inspection.filename.icontains(filters.q, autoescape=True)
         try:
@@ -115,7 +115,7 @@ def find_inspections(engine: Engine, filters: InspectionFilters) -> tuple[list[R
 def summarize_inspections(
     engine: Engine, filters: DashboardFilters,
 ) -> tuple[RowMapping, list[RowMapping], list[RowMapping]]:
-    filtered = apply_inspection_scope(_inspection_summaries(), filters)
+    filtered = apply_inspection_scope(inspection_summaries(), filters)
     counts_query = filtered.with_only_columns(
         func.count().label("total_inspections"),
         func.count().filter(Inspection.predicted_class == 1).label("defective_count"),
@@ -163,7 +163,7 @@ def latest_inspection_review():
 def find_inspection(engine: Engine, inspection_id: UUID) -> RowMapping | None:
     latest_review = latest_inspection_review()
     query = (
-        _inspection_summaries()
+        inspection_summaries()
         .add_columns(
             Inspection.width, Inspection.height, Inspection.size_bytes, Inspection.media_type,
             Inspection.storage_key, Inspection.heatmap_key, Inspection.explanation_version,

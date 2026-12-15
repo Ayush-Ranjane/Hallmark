@@ -57,6 +57,11 @@ def _error_response(
     return response
 
 
+def unexpected_error_response(request: Request, exc: Exception) -> JSONResponse:
+    logger.error("Unhandled API error request_id=%s", get_request_id(request), exc_info=exc)
+    return _error_response(request, 500, *HTTP_ERRORS[500])
+
+
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(HTTPException)
     async def handle_http(request: Request, exc: HTTPException) -> JSONResponse:
@@ -73,5 +78,4 @@ def register_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(Exception)
     async def handle_unexpected(request: Request, exc: Exception) -> JSONResponse:
-        logger.error("Unhandled API error request_id=%s", get_request_id(request), exc_info=exc)
-        return _error_response(request, 500, *HTTP_ERRORS[500])
+        return unexpected_error_response(request, exc)

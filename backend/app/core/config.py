@@ -32,6 +32,7 @@ class Settings(BaseSettings):
     max_image_pixels: PositiveInt = 20_000_000
     inference_batch_size: PositiveInt = 4
     inference_concurrency: PositiveInt = 1
+    max_report_rows: PositiveInt = 10_000
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     mlflow_tracking_uri: SecretStr | None = None
     object_storage_bucket: str | None = None

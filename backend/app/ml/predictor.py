@@ -15,6 +15,7 @@ from torchvision import transforms
 
 ImageSource = str | Path | BinaryIO
 MODEL_FILENAME = "steel_defect_resnet18.pt"
+EAGER_MODEL_FILENAME = "steel_defect_resnet18.pth"
 MODEL_CONTRACT = {
     "model_name": "ResNet18",
     "model_version": "1.0.0",
@@ -50,6 +51,7 @@ class TorchScriptPredictor:
 
         manifest = json.loads((artifact_dir / "manifest.json").read_bytes())
         hashes = {entry["filename"]: entry["sha256"] for entry in manifest}
+        self.eager_artifact_sha256 = hashes.get(EAGER_MODEL_FILENAME)
         config_bytes = (artifact_dir / "config.json").read_bytes()
         if sha256(config_bytes).hexdigest() != hashes.get("config.json"):
             raise ValueError("Artifact checksum mismatch or missing manifest entry for config.json")

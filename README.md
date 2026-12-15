@@ -5,6 +5,22 @@ images with a frozen ResNet18 model, stores the original images locally, and
 saves inspection results in PostgreSQL. Supported workflows are single-image
 inspection, synchronous batch inspection, and searchable inspection history.
 
+## Frontend development
+
+Use Node.js 22.12 or newer on the 22.x release line. The frontend was verified
+with Node.js 22.19.0 and npm 10.9.3. From the repository root, install the
+locked dependencies and start Vite:
+
+```powershell
+node --version
+npm.cmd --version
+npm.cmd --prefix .\frontend ci
+npm.cmd --prefix .\frontend run dev
+```
+
+Open [http://localhost:5173](http://localhost:5173). To check the production
+build, run `npm.cmd --prefix .\frontend run build`.
+
 ## Windows setup
 
 The backend was verified with 64-bit CPython 3.13.7, PostgreSQL 18, and CPU
@@ -95,7 +111,7 @@ again reuses its database record.
 ## Run and verify the API
 
 ```powershell
-& .\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+& .\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
 Open [Swagger UI](http://127.0.0.1:8000/docs) or use these examples in a
@@ -134,6 +150,20 @@ Supported review statuses are `confirmed_defective`, `confirmed_non_defective`,
 and `uncertain`. The latest review appears on the inspection details, and the
 original AI prediction stays unchanged.
 
+Generate a Grad-CAM heatmap for the saved prediction and open its cached PNG:
+
+```powershell
+$explanation = Invoke-RestMethod "http://127.0.0.1:8000/inspections/$inspectionId/explain" -Method Post
+Start-Process "http://127.0.0.1:8000$($explanation.image_url)"
+```
+
+Grad-CAM requires the verified `.pth` checkpoint. Generation targets the
+defect logit for a defective prediction and its negation for a non-defective
+prediction. Brighter pixels mark regions that supported the selected class.
+The grayscale heatmap is aligned to the original dimensions and does not
+delineate defect boundaries. Use the single-worker command above for local
+development. The explanation concurrency limit is per worker.
+
 `/health` returns `ready` when the loaded model, migrated database, and
 storage are available. A successful prediction returns a saved inspection ID.
 Batch results follow input order. Each result's `inference_time_ms` is the
@@ -147,5 +177,88 @@ filters. Trend buckets are UTC days. Observed defect rate measures the share
 of saved predictions classified as defective. Verified coverage measures the
 share with a latest review that confirms either class.
 
+### Export an inspection report
+
+Use the same date and model filters as analytics, plus an optional
+`predicted_class` of `0` or `1`. Reports include the saved prediction and latest
+human review for each matching inspection. Set `MAX_REPORT_ROWS` in `.env`
+to change the default 10,000-row limit. Use `pdf` for a paginated report or
+`csv` for a spreadsheet export with the full text of each field.
+
+```powershell
+$body = @{ format = 'pdf'; filters = @{ model_version = '1.0.0' } } | ConvertTo-Json -Depth 4
+$report = Invoke-RestMethod 'http://127.0.0.1:8000/reports/generate' -Method Post -ContentType 'application/json' -Body $body
+Invoke-RestMethod 'http://127.0.0.1:8000/reports?page=1&page_size=25'
+Invoke-WebRequest "http://127.0.0.1:8000$($report.download_url)" -OutFile "$($report.report_id).$($report.format)"
+```
+
 Keep `.env`, `.venv`, model weights, and the contents of `storage/` local.
 The tracked `artifacts/` metadata is needed for validation and reproducibility.
+
+The API returns an `X-Request-ID` header for log correlation. The application
+logs the route template, status, and elapsed time. The Uvicorn command above
+disables its separate raw access log. `CORS_ORIGINS` lists browser origins,
+with `http://localhost:5173` as the development default. Keep this local API on
+loopback. A shared deployment requires a private gateway or equivalent access
+controls before exposing inspection data or write endpoints.
+
+The [Module 12 development report](docs/module_reports/module_12_fastapi_backend.pdf)
+covers implementation, verification, known limits, and interview questions.
+
+## API smoke tests
+
+Start Hallmark on loopback, then import the
+[Postman collection](backend/tests/postman/hallmark.postman_collection.json).
+In Postman Desktop, set **Settings → General → Working Directory** to
+`D:\Hallmark\backend\tests\postman` for the included files. If Postman asks
+for an upload file, choose it from the collection's `fixtures` directory.
+
+To run the same collection from the repository root with Node.js and npm:
+
+```powershell
+node --version
+npm.cmd --version
+npx.cmd --yes --package newman@6.2.1 newman run .\backend\tests\postman\hallmark.postman_collection.json --working-dir .\backend\tests\postman --no-insecure-file-read
+```
+
+The readiness and rejected-requests folder makes no persistent writes. The
+persisted workflow creates three synthetic inspections and a batch in the
+connected database. Run it against local test data.
+
+### Automated unit and API contract tests
+
+From the repository root, install the test dependencies into the existing
+backend environment and run the suite:
+
+```powershell
+& .\.venv\Scripts\python.exe -m pip install -r .\backend\requirements-test.txt
+& .\.venv\Scripts\python.exe -m pytest -p no:cacheprovider -c .\backend\pytest.ini -q .\backend\tests
+```
+
+These tests use synthetic uploads, controlled model outputs, and substituted
+storage and database dependencies. They run without Uvicorn, PostgreSQL, or
+the exported model weights.
+
+To include the live PostgreSQL and CPU model tests, configure both database URLs
+and provision the trusted `.pt` and `.pth` artifacts as described in setup.
+The test suite applies Alembic in a disposable schema using `steel_migrator`
+and removes that schema and its separate `tmp/` storage after the run.
+
+```powershell
+& .\.venv\Scripts\python.exe -m pytest -p no:cacheprovider -c .\backend\pytest.ini -q .\backend\tests --run-postgres
+```
+
+Run the CPU benchmark separately so its first prediction starts with a newly
+loaded model. It uses the same isolated PostgreSQL schema and storage setup.
+
+```powershell
+& .\.venv\Scripts\python.exe -m pytest -p no:cacheprovider -c .\backend\pytest.ini -q -s .\backend\tests\integration\test_cpu_benchmark.py --run-benchmark
+```
+
+It measures one cold request and 20 warm requests each for 1, 4, and 20 images.
+Request timings include multipart processing and persistence through the
+in-process ASGI client. Predictor timings cover preprocessing and model work.
+RSS includes the test process and the loaded model.
+
+See the [Module 13 validation report](docs/module_reports/module_13_api_testing_and_validation.pdf)
+for the measured results and coverage.
