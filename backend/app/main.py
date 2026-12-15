@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 import torch
 from fastapi import FastAPI
 
-from app.api import health, inspections, models, predictions
+from app.api import analytics, dashboard, health, inspections, models, predictions
 from app.core.config import Settings
 from app.core.errors import register_error_handlers
 from app.core.upload_limit import PredictionUploadLimit
@@ -61,3 +61,5 @@ app.include_router(health.router)
 app.include_router(models.router)
 app.include_router(predictions.router)
 app.include_router(inspections.router)
+app.include_router(dashboard.router)
+app.include_router(analytics.router)

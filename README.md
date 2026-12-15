@@ -107,7 +107,32 @@ Invoke-RestMethod 'http://127.0.0.1:8000/model/info'
 curl.exe -F 'file=@C:\path\sample.png' http://127.0.0.1:8000/predict
 curl.exe -F 'files=@C:\path\first.png' -F 'files=@C:\path\second.jpg' http://127.0.0.1:8000/predict/batch
 Invoke-RestMethod 'http://127.0.0.1:8000/inspections?page=1&page_size=25&sort=newest'
+Invoke-RestMethod 'http://127.0.0.1:8000/dashboard/summary?recent_limit=5'
+Invoke-RestMethod 'http://127.0.0.1:8000/analytics/trends?model_version=1.0.0'
+Invoke-RestMethod 'http://127.0.0.1:8000/analytics/distribution?model_version=1.0.0'
+Invoke-RestMethod 'http://127.0.0.1:8000/analytics/latency?model_version=1.0.0'
 ```
+
+Use the `inspection_id` from a saved prediction to open its details and original
+image. The details response includes original dimensions, review state, and
+whether the retained files are available.
+
+```powershell
+$inspectionId = 'PASTE_SAVED_INSPECTION_UUID'
+Invoke-RestMethod "http://127.0.0.1:8000/inspections/$inspectionId"
+Start-Process "http://127.0.0.1:8000/inspections/$inspectionId/image"
+```
+
+To append a human review to that inspection:
+
+```powershell
+$review = @{ status = 'confirmed_defective'; notes = 'Visible scratch confirmed' } | ConvertTo-Json
+Invoke-RestMethod "http://127.0.0.1:8000/inspections/$inspectionId/feedback" -Method Post -ContentType 'application/json' -Body $review
+```
+
+Supported review statuses are `confirmed_defective`, `confirmed_non_defective`,
+and `uncertain`. The latest review appears on the inspection details, and the
+original AI prediction stays unchanged.
 
 `/health` returns `ready` when the loaded model, migrated database, and
 storage are available. A successful prediction returns a saved inspection ID.
@@ -116,6 +141,11 @@ predictor time for its mini-batch divided by the number of images in that
 group. History supports filename or UUID search, class and model filters,
 inclusive start and exclusive end timestamps, pagination, and `newest` or
 `oldest` sorting.
+
+Analytics uses saved inspections, with optional model version and date
+filters. Trend buckets are UTC days. Observed defect rate measures the share
+of saved predictions classified as defective. Verified coverage measures the
+share with a latest review that confirms either class.
 
 Keep `.env`, `.venv`, model weights, and the contents of `storage/` local.
 The tracked `artifacts/` metadata is needed for validation and reproducibility.
