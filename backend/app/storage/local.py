@@ -1,15 +1,10 @@
-import ntpath
 import os
-import re
 from pathlib import Path
 from shutil import copyfileobj
 from tempfile import NamedTemporaryFile, TemporaryFile
 from typing import BinaryIO
 
-from app.storage.base import StorageBackend
-
-
-_KEY_COMPONENT = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
+from app.storage.base import StorageBackend, validate_key
 
 
 class LocalStorage(StorageBackend):
@@ -18,14 +13,7 @@ class LocalStorage(StorageBackend):
         self.root.mkdir(parents=True, exist_ok=True)
 
     def _path_for(self, key: str) -> Path:
-        parts = key.split("/")
-        if any(
-            not _KEY_COMPONENT.fullmatch(part) or ntpath.isreserved(part)
-            for part in parts
-        ):
-            raise ValueError("Invalid storage key")
-
-        path = self.root.joinpath(*parts)
+        path = self.root.joinpath(*validate_key(key))
         resolved = path.resolve()
         if not resolved.is_relative_to(self.root) or path != resolved:
             raise ValueError("Storage key must resolve directly inside the storage root")

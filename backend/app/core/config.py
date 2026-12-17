@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 from typing import Literal, Self
 
@@ -23,7 +24,7 @@ class Settings(BaseSettings):
     database_url: SecretStr | None = None
     migration_database_url: SecretStr | None = None
     artifact_dir: Path = Path("artifacts")
-    storage_backend: Literal["local"] = "local"
+    storage_backend: Literal["local", "supabase"] = "local"
     local_storage_dir: Path = Path("storage")
     cors_origins: list[str] = ["http://localhost:5173"]
     max_image_bytes: PositiveInt = 10 * 1024 * 1024
@@ -36,6 +37,10 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     mlflow_tracking_uri: SecretStr | None = None
     object_storage_bucket: str | None = None
+    object_storage_endpoint: str | None = None
+    object_storage_region: str | None = None
+    object_storage_access_key_id: SecretStr | None = None
+    object_storage_secret_access_key: SecretStr | None = None
 
     @field_validator("artifact_dir", "local_storage_dir")
     @classmethod
@@ -72,6 +77,24 @@ class Settings(BaseSettings):
         if url.drivername != "postgresql+psycopg" or not url.database:
             raise ValueError("URL must use postgresql+psycopg and name a database")
         return value
+
+    @model_validator(mode="after")
+    def validate_cloud_storage(self) -> Self:
+        if self.storage_backend == "local":
+            return self
+        if not re.fullmatch(
+            r"https://[a-z0-9]{20}(?:\.storage)?\.supabase\.co/storage/v1/s3/?",
+            self.object_storage_endpoint or "",
+        ):
+            raise ValueError("OBJECT_STORAGE_ENDPOINT must be the hosted Supabase HTTPS S3 endpoint")
+        if self.object_storage_bucket != "hallmark-media":
+            raise ValueError("OBJECT_STORAGE_BUCKET must be hallmark-media")
+        if not re.fullmatch(r"[a-z]{2}(?:-[a-z0-9]+)+-\d+", self.object_storage_region or ""):
+            raise ValueError("OBJECT_STORAGE_REGION must be the Supabase S3 signing region")
+        for key in (self.object_storage_access_key_id, self.object_storage_secret_access_key):
+            if key is None or not key.get_secret_value().strip():
+                raise ValueError("Both OBJECT_STORAGE_ACCESS_KEY_ID and OBJECT_STORAGE_SECRET_ACCESS_KEY are required")
+        return self
 
     @model_validator(mode="after")
     def require_production_database(self) -> Self:

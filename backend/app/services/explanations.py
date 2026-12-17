@@ -1,9 +1,12 @@
 import logging
+from contextlib import ExitStack
 from io import BytesIO
 from pathlib import Path
+from shutil import copyfileobj
+from tempfile import SpooledTemporaryFile
 from threading import Lock
 from typing import BinaryIO
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from sqlalchemy.engine import Engine, RowMapping
 from sqlalchemy.exc import DBAPIError, SQLAlchemyError
@@ -79,12 +82,14 @@ class ExplanationService:
             raise ApiError(503, "EXPLANATION_UNAVAILABLE", "Matching explanation weights are unavailable.")
 
         version = f"{METHOD_VERSION}-{eager_hash}"
-        key = f"heatmaps/gradcam/{inspection_id}/{version}.png"
+        key_prefix = f"heatmaps/gradcam/{inspection_id}/{version}"
+        key = row["heatmap_key"]
         target_class = row["predicted_class"]
         try:
             cached = (
-                row["heatmap_key"] == key
+                key is not None
                 and row["explanation_version"] == version
+                and (key == f"{key_prefix}.png" or (key.startswith(f"{key_prefix}-") and key.endswith(".png")))
                 and self.storage.exists(key)
             )
         except (OSError, ValueError):
@@ -92,6 +97,7 @@ class ExplanationService:
             raise ApiError(503, "STORAGE_UNAVAILABLE", "The heatmap is unavailable.") from None
 
         if not cached:
+            key = f"{key_prefix}-{uuid4().hex}.png"
             self._generate_image(row, target_class, eager_hash, key, request_id)
             try:
                 save_explanation_reference(self.engine, inspection_id, key, version)
@@ -126,8 +132,14 @@ class ExplanationService:
             logger.exception("Could not open original image for explanation request_id=%s", request_id)
             raise ApiError(503, "STORAGE_UNAVAILABLE", "The retained original image is unavailable.") from None
 
-        with source, BytesIO() as output:
+        with source, BytesIO() as output, ExitStack() as temporary:
             try:
+                if not source.seekable():
+                    original = temporary.enter_context(SpooledTemporaryFile(max_size=1024 * 1024))
+                    copyfileobj(source, original, length=64 * 1024)
+                    source.close()
+                    original.seek(0)
+                    source = original
                 if self._model is None:
                     self._model = load_eager_model(self.artifact_dir, eager_hash)
                 with render_heatmap(

@@ -1,6 +1,6 @@
 import logging
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import ExitStack, asynccontextmanager
 
 import torch
 from fastapi import FastAPI
@@ -39,27 +39,33 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     except (OSError, ValueError, RuntimeError, KeyError, TypeError):
         logger.exception("Model initialization failed")
 
-    try:
-        app.state.storage = LocalStorage(settings.local_storage_dir)
-    except OSError:
-        logger.exception("Storage initialization failed")
+    with ExitStack() as resources:
+        try:
+            if settings.storage_backend == "supabase":
+                from app.storage.supabase import SupabaseStorage
 
-    engine = create_runtime_engine(settings) if settings.database_url is not None else None
-    app.state.database_engine = engine
-    app.state.inspection_service = None
-    app.state.explanation_service = None
-    if engine is not None and app.state.predictor is not None and app.state.storage is not None:
-        app.state.inspection_service = InspectionService(
-            settings, app.state.predictor, engine, app.state.storage,
-        )
-        app.state.explanation_service = ExplanationService(
-            settings.artifact_dir, app.state.predictor, engine, app.state.storage,
-        )
-    try:
-        yield
-    finally:
+                storage = SupabaseStorage(settings)
+                resources.callback(storage.close)
+                app.state.storage = storage
+            else:
+                app.state.storage = LocalStorage(settings.local_storage_dir)
+        except OSError:
+            logger.exception("Storage initialization failed")
+
+        engine = create_runtime_engine(settings) if settings.database_url is not None else None
         if engine is not None:
-            engine.dispose()
+            resources.callback(engine.dispose)
+        app.state.database_engine = engine
+        app.state.inspection_service = None
+        app.state.explanation_service = None
+        if engine is not None and app.state.predictor is not None and app.state.storage is not None:
+            app.state.inspection_service = InspectionService(
+                settings, app.state.predictor, engine, app.state.storage,
+            )
+            app.state.explanation_service = ExplanationService(
+                settings.artifact_dir, app.state.predictor, engine, app.state.storage,
+            )
+        yield
 
 
 app = FastAPI(
