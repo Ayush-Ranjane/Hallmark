@@ -13,6 +13,13 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
+    connection = context.config.attributes.get("connection")
+    if connection is not None:
+        context.configure(connection=connection, target_metadata=Base.metadata)
+        with context.begin_transaction():
+            context.run_migrations()
+        return
+
     migration_url = Settings().migration_database_url
     if migration_url is None:
         raise SystemExit("Set MIGRATION_DATABASE_URL in .env for online Alembic commands.")

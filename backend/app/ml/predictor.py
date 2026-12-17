@@ -12,9 +12,10 @@ import torch
 from PIL import Image
 from torchvision import transforms
 
+from app.ml.artifact_metadata import MODEL_FILENAME
+
 
 ImageSource = str | Path | BinaryIO
-MODEL_FILENAME = "steel_defect_resnet18.pt"
 EAGER_MODEL_FILENAME = "steel_defect_resnet18.pth"
 MODEL_CONTRACT = {
     "model_name": "ResNet18",

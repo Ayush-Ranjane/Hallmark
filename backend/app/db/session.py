@@ -9,11 +9,13 @@ def create_runtime_engine(settings: Settings) -> Engine:
     if settings.database_url is None:
         raise ValueError("DATABASE_URL is required for runtime database access")
 
+    pool_options = {"pool_size": 2, "max_overflow": 0, "pool_timeout": 5} if settings.app_env == "production" else {}
     return create_engine(
         settings.database_url.get_secret_value(),
         pool_pre_ping=True,
         hide_parameters=True,
         connect_args={"connect_timeout": 5},
+        **pool_options,
     )
 
 
